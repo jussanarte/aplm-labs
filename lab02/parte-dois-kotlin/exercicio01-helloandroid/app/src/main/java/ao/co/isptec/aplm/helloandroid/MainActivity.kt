@@ -15,9 +15,22 @@ import ao.co.isptec.aplm.helloandroid.ui.theme.HelloAndroidTheme
 import android.util.Log
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Button
-import androidx.compose.ui.Alignment
+import android.content.Intent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.Color
+import ao.co.isptec.aplm.helloandroid.ui.theme.ButtonBrown
+import ao.co.isptec.aplm.helloandroid.ui.theme.InputGrey
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,8 +40,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HelloAndroidTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    MainScreen(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -38,28 +50,50 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
+fun MainScreen( modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    var text by remember { mutableStateOf("") }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = modifier
+            .padding(16.dp)
+            .fillMaxWidth()
     ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text("Type your message") },
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = InputGrey,
+                unfocusedContainerColor = InputGrey,
+                focusedBorderColor = ButtonBrown,
+                unfocusedBorderColor = Color.Transparent,
+                focusedLabelColor = ButtonBrown
+            )
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Button(
             onClick = {
-                Toast.makeText(context, "O botão foi clicado.", Toast.LENGTH_SHORT).show()
-                //Log.d("MainActivity", "Botão clicado")
+                Toast.makeText(context, "Botão clicado!", Toast.LENGTH_SHORT).show()
+                Log.d("MainActivity", "Utilizador digitou a mensagem: $text")
+                val intent = Intent(context, DisplayMessageActivity::class.java).apply {
+                    putExtra("EXTRA_MESSAGE", text)
+                }
+                context.startActivity(intent)
             }
         ) {
-            Text("Clique-me!")
+            Text("Send")
         }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun MainScreenPreview() {
     HelloAndroidTheme {
-        Greeting("Android")
+        MainScreen()
     }
 }
