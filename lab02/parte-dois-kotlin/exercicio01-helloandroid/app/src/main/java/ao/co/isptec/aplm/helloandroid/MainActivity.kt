@@ -35,7 +35,9 @@ import ao.co.isptec.aplm.helloandroid.ui.theme.InputGrey
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("MainActivity", "Aplicação iniciada com sucesso!!")
+//        Log.d("MainActivity", "Aplicação iniciada com sucesso!!")
+//        Log.i("MainActivity", "Mensagem informativa (nível Info)")
+//        Log.e("MainActivity", "Mensagem de erro (nível Error)")
         enableEdgeToEdge()
         setContent {
             HelloAndroidTheme {
