@@ -1,5 +1,0 @@
-dependencies {
-    implementation project(':common')
-    implementation 'org.apache.commons:commons-lang3:3.3.2'
-    implementation 'log4j:log4j:1.2.17'
-}
