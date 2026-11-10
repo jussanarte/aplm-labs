@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -44,12 +45,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PHONE_STATUS_REQUEST_CODE) {
             boolean tudo = grantResults.length > 0;
             for (int r : grantResults) {
-                if (r != PackageManager.PERMISSION_GRANTED) tudo = false;
+                if (r != PackageManager.PERMISSION_GRANTED) {
+                    tudo = false;
+                    break;
+                }
             }
             Log.i(TAG, tudo ? "permissões do telefone concedidas"
                     : "permissões do telefone não concedidas");
