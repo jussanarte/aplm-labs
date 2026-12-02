@@ -9,14 +9,18 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
-
 import java.net.URL;
+import android.os.Handler;
+import  android.os.Looper;
+import  android.os.Message;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements Handler.Callback {
     public static final String KEY_HANDLER_MSG = "status";
-    private static final String IMAGE_SOURCE = "https://i.pinimg.com/736x/4c/11/ba/4c11ba53df73a1325db6ad54713aafad.jpg";
+    private static final String IMAGE_SOURCE = "https://raw.githubusercontent.com/jussanarte/aplm-labs/refs/heads/main/tadc_censorbar.jpg";
     private TextView statusTextView;
-    // declare handler
+
+    //Handler
+    private Handler handler = new Handler(Looper.getMainLooper(), this);
 
     private Runnable imageDownloader;
 
@@ -58,19 +62,41 @@ public class MainActivity extends AppCompatActivity {
         // initialize handler
     }
 
+    @Override
+    public boolean handleMessage(Message msg) {
+        String text = msg.getData().getString(KEY_HANDLER_MSG);
+        Log.d("DL", "handleMessage a correr em: " + Thread.currentThread().getName());
+        Log.d("DL", "texto recebido: [" + text + "]");
+        statusTextView.setText(text);
+        Log.d("DL", "TextView agora: [" + statusTextView.getText() + "]");
+        return true;
+    }
+
+    //Métodos Privados
     private void downloadImage(String urlStr){
         try {
-//          URL imageUrl = new URL("https", "android.com", "/images/froyo.png");
             URL imageUrl = new URL(urlStr);
             Bitmap image = BitmapFactory.decodeStream(imageUrl.openStream());
+            sendMessage(getString(R.string.download_success));
             if (image != null) {
-                Log.i("DL", getString(R.string.download_success));
+                //Log.i("DL", getString(R.string.download_success));
+                sendMessage(getString(R.string.download_success));
             } else {
-                Log.i("DL", getString(R.string.download_failed_stream));
+                //Log.i("DL", getString(R.string.download_failed_stream));
+                sendMessage(getString(R.string.download_failed_stream));
             }
         } catch (Exception e) {
-            Log.i("DL", getString(R.string.download_failed));
+            //Log.i("DL", getString(R.string.download_failed));
+            sendMessage(getString(R.string.download_failed));
             e.printStackTrace();
         }
+    }
+    private void sendMessage(String what) {
+        Log.d("DL", "sendMessage chamado em: " + Thread.currentThread().getName() + " | a enviar: [" + what + "]");
+        Bundle bundle = new Bundle();
+        bundle.putString(KEY_HANDLER_MSG, what);
+        Message message = new Message();
+        message.setData(bundle);
+        handler.sendMessage(message);
     }
 }
