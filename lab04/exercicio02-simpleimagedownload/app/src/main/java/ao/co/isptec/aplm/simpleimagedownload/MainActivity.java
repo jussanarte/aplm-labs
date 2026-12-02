@@ -43,19 +43,16 @@ public class MainActivity extends AppCompatActivity implements Handler.Callback 
             }
         });
 
-        // exercise 1 - step 1
         imageDownloader = new Runnable() {
             public void run() {
-                // exercise 1 - step 1
                 downloadImage(IMAGE_SOURCE);
             }
         };
 
-        // exercise 1 - step 2 to implement
         btnDownloadFileAsync.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-
+                new DownloadWithAsyncTask(imageView, statusTextView).execute(IMAGE_SOURCE);
             }
         });
 
