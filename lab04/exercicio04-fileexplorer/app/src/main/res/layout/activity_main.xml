@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:gravity="center"
+    android:background="@color/blue"
+    android:textAlignment="center">
+
+    <TextView
+        android:id="@+id/main_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10px"
+        android:text="Choose an option to continue:"
+        android:textColor="@color/white"
+        android:padding="16dp"/>
+
+    <Button
+        android:id="@+id/main_internal_storage_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Use internal storage"
+        android:backgroundTint="@color/pink"
+        android:textColor="@color/white"
+        android:textStyle="bold"/>
+
+    <Button
+        android:id="@+id/main_external_storage_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Use external storage"
+        android:backgroundTint="@color/pink"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        />
+
+</LinearLayout>
