@@ -2,6 +2,7 @@ package ao.co.isptec.aplm.fileexplorer;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
@@ -23,11 +24,6 @@ public class ExternalStorage extends Activity {
     @Override
     public void onCreate(final Bundle icicle) {
         super.onCreate(icicle);
-        StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
-                .detectDiskReads()
-                .detectDiskWrites()
-                .penaltyLog()
-                .build());
         this.setContentView(R.layout.external_storage);
 
         this.input = findViewById(R.id.external_storage_input);
@@ -46,34 +42,56 @@ public class ExternalStorage extends Activity {
                 read();
             }
         });
+        StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
+                .detectDiskReads()
+                .detectDiskWrites()
+                .penaltyLog()
+                .build());
+
     }
 
     private void write() {
-        if (FileUtil.isExternalStorageWritable()) {
-            File dir = getExternalFilesDir(null);
-            File file = new File(dir, "test.txt");
-            FileUtil.writeStringAsFile(input.getText().toString(), file);
-            Toast.makeText(this, "File written", Toast.LENGTH_SHORT).show();
-            input.setText("");
-            output.setText("");
-        } else {
+        if (!FileUtil.isExternalStorageWritable()) {
             Toast.makeText(this, "External storage not writable", Toast.LENGTH_SHORT).show();
+            return;
         }
+        final String text = input.getText().toString(); // ler o ecrã ainda na UI thread
+
+        new Thread(() -> {
+            Log.d("FileIO", "write a correr em: " + Thread.currentThread().getName());
+            File file = new File(getExternalFilesDir(null), "test.txt");
+            FileUtil.writeStringAsFile(text, file);
+
+            runOnUiThread(() -> {   // voltar à UI thread para mexer no ecrã
+                Toast.makeText(this, "File written", Toast.LENGTH_SHORT).show();
+                input.setText("");
+                output.setText("");
+            });
+        }, "FileWriteThread").start();
     }
 
     private void read() {
-        if (FileUtil.isExternalStorageReadable()) {
-            File dir = getExternalFilesDir(null);
-            File file = new File(dir, "test.txt");
-            if (file.exists() && file.canRead()) {
-                output.setText(FileUtil.readFileAsString(file));
-                Toast.makeText(this, "File read", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, "Unable to read file: " + file.getAbsolutePath(), Toast.LENGTH_SHORT).show();
-            }
-        } else {
+        if (!FileUtil.isExternalStorageReadable()) {
             Toast.makeText(this, "External storage not readable", Toast.LENGTH_SHORT).show();
+            return;
         }
+
+        new Thread(() -> {
+            Log.d("FileIO", "read a correr em: " + Thread.currentThread().getName());
+            File file = new File(getExternalFilesDir(null), "test.txt");
+            final String content = (file.exists() && file.canRead())
+                    ? FileUtil.readFileAsString(file) : null;
+
+            runOnUiThread(() -> {
+                if (content != null) {
+                    output.setText(content);
+                    Toast.makeText(this, "File read", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Unable to read file: " + file.getAbsolutePath(),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        }, "FileReadThread").start();
     }
 }
 
