@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ao.co.isptec.aplm.notas.NoteDatabase
 import ao.co.isptec.aplm.notas.model.Note
-import ao.co.isptec.aplm.notas.repository.NoteRepository
+import ao.co.isptec.aplm.notas.repository.SupabaseNoteRepository
 
 class NoteViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository: NoteRepository
+    private val repository = SupabaseNoteRepository()
     val allNotes: StateFlow<List<Note>>
 
     private val _noteTitle = MutableStateFlow("")
@@ -23,9 +23,7 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
     val noteContent: StateFlow<String> = _noteContent
 
     init {
-        val noteDao = NoteDatabase.getDatabase(application).noteDao()
-        repository = NoteRepository(noteDao)
-        allNotes = repository.allNotes.stateIn(
+        allNotes = repository.getAllNotes().stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
         )
     }

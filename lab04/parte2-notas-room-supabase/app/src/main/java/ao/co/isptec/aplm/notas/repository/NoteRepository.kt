@@ -1,13 +1,23 @@
 package ao.co.isptec.aplm.notas.repository
 
-import ao.co.isptec.aplm.notas.dao.NoteDao
-import ao.co.isptec.aplm.notas.model.Note
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import ao.co.isptec.aplm.notas.supabase
+import ao.co.isptec.aplm.notas.model.Note
 
-class NoteRepository(private val noteDao: NoteDao) {
-    val allNotes: Flow<List<Note>> = noteDao.getAllNotes()
+class SupabaseNoteRepository {
+    private val notesTable = supabase.postgrest["notes"]
 
-    suspend fun insert(note: Note) { noteDao.insertNote(note) }
+    suspend fun fetchNotes(): List<Note> = notesTable.select().decodeList<Note>()
 
-    suspend fun delete(note: Note) { noteDao.deleteNote(note) }
+    fun getAllNotes(): Flow<List<Note>> = flow { emit(fetchNotes()) }
+
+    suspend fun insert(note: Note) { notesTable.insert(note) }
+
+    suspend fun delete(note: Note) {
+        notesTable.delete {
+            filter { eq("id", note.id) }
+        }
+    }
 }
