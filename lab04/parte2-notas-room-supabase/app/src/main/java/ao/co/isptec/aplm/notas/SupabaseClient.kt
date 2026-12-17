@@ -7,6 +7,7 @@ val supabase = createSupabaseClient(
     supabaseUrl = "COLA_AQUI_O_URL",
     supabaseKey = "COLA_AQUI_A_CHAVE"
 
+
 ) {
     install(Postgrest)
 }
